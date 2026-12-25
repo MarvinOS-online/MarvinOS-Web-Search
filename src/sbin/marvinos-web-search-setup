@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Create users, venvs, SearXNG settings, and Playwright browsers.
+set -euo pipefail
+
+PREFIX=/opt/marvinos-web-search
+SRC_ROOT=/usr/lib/marvinos-web-search
+STATE=/var/lib/marvinos-web-search
+SETTINGS_DIR=/etc/marvinos/web-search
+SETTINGS_FILE="${SETTINGS_DIR}/searxng-settings.yml"
+ENV_FILE=/etc/marvinos/web-search.env
+USER_NAME=marvinos-web
+GROUP_NAME=marvinos-web
+WHEELS="${SRC_ROOT}/wheels"
+SEARX_SRC="${SRC_ROOT}/searxng"
+BROWSERS_SRC="${SRC_ROOT}/ms-playwright"
+BROWSERS_DST="${STATE}/ms-playwright"
+
+log() { printf 'marvinos-web-search-setup: %s\n' "$*"; }
+
+if [[ "$(id -u)" -ne 0 ]]; then
+  echo "marvinos-web-search-setup must run as root" >&2
+  exit 1
+fi
+
+if ! getent group "${GROUP_NAME}" >/dev/null; then
+  groupadd --system "${GROUP_NAME}"
+fi
+if ! getent passwd "${USER_NAME}" >/dev/null; then
+  useradd --system --gid "${GROUP_NAME}" --home-dir "${STATE}" \
+    --shell /usr/sbin/nologin --comment "MarvinOS web search" "${USER_NAME}"
+fi
+if getent group marvinos >/dev/null; then
+  usermod -aG marvinos "${USER_NAME}"
+fi
+
+install -d -m 0755 -o root -g root /etc/marvinos
+install -d -m 0755 -o root -g root "${SETTINGS_DIR}"
+install -d -m 0750 -o "${USER_NAME}" -g "${GROUP_NAME}" "${STATE}"
+install -d -m 0750 -o "${USER_NAME}" -g "${GROUP_NAME}" "${STATE}/crawl4ai"
+install -d -m 0755 -o root -g root "${PREFIX}"
+
+if [[ ! -f "${SETTINGS_FILE}" ]]; then
+  install -m 0644 "${SRC_ROOT}/config/searxng-settings.yml" "${SETTINGS_FILE}"
+fi
+if grep -q 'ultrasecretkey' "${SETTINGS_FILE}"; then
+  secret="$(openssl rand -hex 32)"
+  sed -i "s/ultrasecretkey/${secret}/g" "${SETTINGS_FILE}"
+fi
+if [[ ! -f "${ENV_FILE}" ]]; then
+  install -m 0644 "${SRC_ROOT}/config/web-search.env" "${ENV_FILE}"
+fi
+
+pip_install() {
+  local venv="$1"
+  shift
+  local pip="${venv}/bin/pip"
+  if [[ -d "${WHEELS}" ]] && compgen -G "${WHEELS}/*.whl" >/dev/null; then
+    "${pip}" install --no-index --find-links "${WHEELS}" "$@" && return 0
+    log "offline wheel install missed some packages; trying the network"
+  fi
+  "${pip}" install "$@"
+}
+
+if [[ ! -x "${PREFIX}/searx-venv/bin/python" ]]; then
+  python3 -m venv "${PREFIX}/searx-venv"
+fi
+pip_install "${PREFIX}/searx-venv" -U pip setuptools wheel
+pip_install "${PREFIX}/searx-venv" pyyaml msgspec typing-extensions pybind11
+pip_install "${PREFIX}/searx-venv" granian
+if [[ -d "${SEARX_SRC}" ]]; then
+  pip_install "${PREFIX}/searx-venv" --use-pep517 --no-build-isolation "${SEARX_SRC}"
+else
+  echo "SearXNG source is missing at ${SEARX_SRC}" >&2
+  exit 1
+fi
+
+if [[ ! -x "${PREFIX}/app-venv/bin/python" ]]; then
+  python3 -m venv "${PREFIX}/app-venv"
+fi
+pip_install "${PREFIX}/app-venv" -U pip setuptools wheel
+# Pin is recorded in the shipped requirements file.
+pip_install "${PREFIX}/app-venv" -r "${SRC_ROOT}/requirements-app.txt"
+
+if [[ -d "${BROWSERS_SRC}" ]] && [[ ! -d "${BROWSERS_DST}" ]]; then
+  log "planting Playwright browsers from the package"
+  cp -a "${BROWSERS_SRC}" "${BROWSERS_DST}"
+fi
+install -d -m 0750 -o "${USER_NAME}" -g "${GROUP_NAME}" "${BROWSERS_DST}"
+if ! find "${BROWSERS_DST}" -type f \( -name chrome -o -name chromium -o -name headless_shell -o -name chrome-headless-shell \) | grep -q .; then
+  log "installing Playwright Chromium"
+  PLAYWRIGHT_BROWSERS_PATH="${BROWSERS_DST}" \
+    "${PREFIX}/app-venv/bin/python" -m playwright install chromium
+fi
+
+chown -R "${USER_NAME}:${GROUP_NAME}" "${STATE}"
+chmod 0750 "${STATE}"
+# venvs stay root-owned and world-readable/executable
+chmod -R a+rX "${PREFIX}"
+log "setup complete"

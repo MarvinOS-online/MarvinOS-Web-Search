@@ -1,0 +1,13 @@
+.venv/
+.venv-build/
+__pycache__/
+*.pyc
+dist/
+*.deb
+vendor/searxng/
+vendor/wheels/
+vendor/ms-playwright/
+packaging/wheels/
+.pytest_cache/
+.DS_Store
+*~

@@ -1,0 +1,5 @@
+# Pinned upstream inputs for marvinos-web-search.
+# SearXNG is a rolling release; pin the git commit.
+SEARXNG_GIT_URL=https://github.com/searxng/searxng.git
+SEARXNG_COMMIT=06c57d66c1d1255c68b5c35dccd4a11dd9c7e8fc
+CRAWL4AI_VERSION=0.9.7

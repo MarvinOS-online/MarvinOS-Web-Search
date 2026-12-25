@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Host-local client for the MarvinOS web-search API.
+set -euo pipefail
+
+ENV_FILE="${MARVINOS_WEB_SEARCH_ENV:-/etc/marvinos/web-search.env}"
+if [[ -f "${ENV_FILE}" ]]; then
+  # shellcheck disable=SC1090
+  set -a
+  source "${ENV_FILE}"
+  set +a
+fi
+
+BIND="${MARVINOS_WEB_SEARCH_BIND:-127.0.0.1}"
+PORT="${MARVINOS_WEB_SEARCH_PORT:-8093}"
+TOKEN_FILE="${MARVINOS_WEB_SEARCH_TOKEN_FILE:-/etc/marvinos/local-api.token}"
+BASE="http://${BIND}:${PORT}"
+
+usage() {
+  cat <<'EOF'
+Usage:
+  marvinos-web-search health
+  marvinos-web-search research <query> [max_pages]
+EOF
+}
+
+token_header=()
+if [[ -r "${TOKEN_FILE}" ]]; then
+  token_header=(-H "x-marvinos-token: $(tr -d ' \t\r\n' < "${TOKEN_FILE}")")
+fi
+
+cmd="${1:-}"
+case "${cmd}" in
+  health)
+    curl -sS --max-time 20 "${BASE}/web/health"
+    echo
+    ;;
+  research)
+    query="${2:-}"
+    pages="${3:-}"
+    if [[ -z "${query}" ]]; then
+      usage
+      exit 2
+    fi
+    body="$(python3 - "${query}" "${pages}" <<'PY'
+import json, sys
+payload = {"query": sys.argv[1]}
+if sys.argv[2]:
+    payload["max_pages"] = int(sys.argv[2])
+print(json.dumps(payload))
+PY
+)"
+    curl -sS --max-time 180 \
+      -H 'Content-Type: application/json' \
+      "${token_header[@]}" \
+      -d "${body}" \
+      "${BASE}/web/research"
+    echo
+    ;;
+  -h|--help|help|"")
+    usage
+    ;;
+  *)
+    usage
+    exit 2
+    ;;
+esac

@@ -1,0 +1,25 @@
+[Unit]
+Description=MarvinOS SearXNG metasearch
+After=network-online.target
+Wants=network-online.target
+PartOf=marvinos-web-search.target
+
+[Service]
+Type=simple
+User=marvinos-web
+Group=marvinos-web
+WorkingDirectory=/var/lib/marvinos-web-search
+Environment=SEARXNG_SETTINGS_PATH=/etc/marvinos/web-search/searxng-settings.yml
+Environment=HOME=/var/lib/marvinos-web-search
+ExecStart=/opt/marvinos-web-search/searx-venv/bin/granian --interface wsgi --host 127.0.0.1 --port 8888 --workers 1 searx.webapp:app
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/marvinos-web-search
+ReadOnlyPaths=/etc/marvinos/web-search /opt/marvinos-web-search /usr/lib/marvinos-web-search
+
+[Install]
+WantedBy=marvinos-web-search.target

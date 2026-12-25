@@ -1,0 +1,30 @@
+[Unit]
+Description=MarvinOS web research API
+After=network-online.target marvinos-searxng.service
+Wants=network-online.target
+Requires=marvinos-searxng.service
+PartOf=marvinos-web-search.target
+
+[Service]
+Type=simple
+User=marvinos-web
+Group=marvinos-web
+SupplementaryGroups=marvinos
+WorkingDirectory=/var/lib/marvinos-web-search
+Environment=HOME=/var/lib/marvinos-web-search
+Environment=PYTHONPATH=/usr/lib/marvinos-web-search
+Environment=PLAYWRIGHT_BROWSERS_PATH=/var/lib/marvinos-web-search/ms-playwright
+Environment=CRAWL4AI_BASE_DIRECTORY=/var/lib/marvinos-web-search/crawl4ai
+EnvironmentFile=-/etc/marvinos/web-search.env
+ExecStart=/opt/marvinos-web-search/app-venv/bin/python -m websearch
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/marvinos-web-search
+ReadOnlyPaths=/etc/marvinos /opt/marvinos-web-search /usr/lib/marvinos-web-search
+
+[Install]
+WantedBy=marvinos-web-search.target
