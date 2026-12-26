@@ -25,7 +25,7 @@ DEALINGS IN THE SOFTWARE, INCLUDING WITHOUT LIMITATION:
   • Any direct, indirect, incidental, special, consequential, or punitive damages
 
 You acknowledge that setup may download or install third-party components
-(including SearXNG, Crawl4AI, Playwright Chromium, and other runtime libraries)
+(including SearXNG, Crawl4AI, Debian Chromium, and other runtime libraries)
 under their own licenses, and that those components can modify low-level system
 software. You accept full responsibility for backups, testing, and recovery
 before running installation or setup on production machines.

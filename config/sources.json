@@ -1,0 +1,484 @@
+{
+  "sources": [
+    {
+      "domain": "britannica.com",
+      "name": "Encyclopaedia Britannica",
+      "category": "reference",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Professional editorial reference"
+    },
+    {
+      "domain": "wikipedia.org",
+      "name": "Wikipedia",
+      "category": "reference",
+      "tier": "specialist",
+      "kind": "community_reference",
+      "notes": "Community edited and sourced; quality varies by article"
+    },
+    {
+      "domain": "smithsonianmag.com",
+      "name": "Smithsonian",
+      "category": "reference",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Institutional history, science, and culture reporting"
+    },
+    {
+      "domain": "si.edu",
+      "name": "Smithsonian Institution",
+      "category": "reference",
+      "tier": "primary",
+      "kind": "institution",
+      "notes": "Official Smithsonian Institution site"
+    },
+    {
+      "domain": "nationalgeographic.com",
+      "name": "National Geographic",
+      "category": "reference",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Professional science, geography, and nature reporting"
+    },
+    {
+      "domain": "ourworldindata.org",
+      "name": "Our World in Data",
+      "category": "reference",
+      "tier": "primary",
+      "kind": "research",
+      "notes": "Documented global research datasets"
+    },
+    {
+      "domain": "pewresearch.org",
+      "name": "Pew Research Center",
+      "category": "reference",
+      "tier": "primary",
+      "kind": "research",
+      "notes": "Survey research with published methods"
+    },
+    {
+      "domain": "reuters.com",
+      "name": "Reuters",
+      "category": "news",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "International and financial news"
+    },
+    {
+      "domain": "apnews.com",
+      "name": "Associated Press",
+      "category": "news",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "General news and reporting"
+    },
+    {
+      "domain": "bbc.com",
+      "name": "BBC",
+      "category": "news",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "International news"
+    },
+    {
+      "domain": "bbc.co.uk",
+      "name": "BBC",
+      "category": "news",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "International news"
+    },
+    {
+      "domain": "npr.org",
+      "name": "NPR",
+      "category": "news",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "US and international reporting"
+    },
+    {
+      "domain": "pbs.org",
+      "name": "PBS",
+      "category": "news",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "News and public affairs"
+    },
+    {
+      "domain": "propublica.org",
+      "name": "ProPublica",
+      "category": "news",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Investigative journalism"
+    },
+    {
+      "domain": "factcheck.org",
+      "name": "FactCheck.org",
+      "category": "news",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Political and public-claim fact checking"
+    },
+    {
+      "domain": "snopes.com",
+      "name": "Snopes",
+      "category": "news",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Rumor and misinformation investigation"
+    },
+    {
+      "domain": "webmd.com",
+      "name": "WebMD",
+      "category": "health",
+      "tier": "specialist",
+      "kind": "consumer_medical",
+      "notes": "Consumer medical information; weaker than government or academic medical sources"
+    },
+    {
+      "domain": "medlineplus.gov",
+      "name": "MedlinePlus",
+      "category": "health",
+      "tier": "primary",
+      "kind": "government",
+      "notes": "NIH consumer medical reference"
+    },
+    {
+      "domain": "mayoclinic.org",
+      "name": "Mayo Clinic",
+      "category": "health",
+      "tier": "editorial",
+      "kind": "medical",
+      "notes": "Medical conditions and treatment"
+    },
+    {
+      "domain": "clevelandclinic.org",
+      "name": "Cleveland Clinic",
+      "category": "health",
+      "tier": "editorial",
+      "kind": "medical",
+      "notes": "Medical reference and patient education"
+    },
+    {
+      "domain": "health.harvard.edu",
+      "name": "Harvard Health",
+      "category": "health",
+      "tier": "primary",
+      "kind": "university",
+      "notes": "Academic medical research and health education"
+    },
+    {
+      "domain": "cdc.gov",
+      "name": "CDC",
+      "category": "health",
+      "tier": "primary",
+      "kind": "government",
+      "notes": "Public health and disease information"
+    },
+    {
+      "domain": "nih.gov",
+      "name": "National Institutes of Health",
+      "category": "health",
+      "tier": "primary",
+      "kind": "government",
+      "notes": "Medical research"
+    },
+    {
+      "domain": "pubmed.ncbi.nlm.nih.gov",
+      "name": "PubMed",
+      "category": "health",
+      "tier": "primary",
+      "kind": "research",
+      "notes": "Scientific and medical literature index"
+    },
+    {
+      "domain": "nhs.uk",
+      "name": "NHS",
+      "category": "health",
+      "tier": "primary",
+      "kind": "government",
+      "notes": "UK healthcare information and guidance"
+    },
+    {
+      "domain": "cancer.gov",
+      "name": "National Cancer Institute",
+      "category": "health",
+      "tier": "primary",
+      "kind": "government",
+      "notes": "Cancer research and information"
+    },
+    {
+      "domain": "drugs.com",
+      "name": "Drugs.com",
+      "category": "health",
+      "tier": "specialist",
+      "kind": "consumer_medical",
+      "notes": "Medication information and interactions"
+    },
+    {
+      "domain": "cochranelibrary.com",
+      "name": "Cochrane Library",
+      "category": "health",
+      "tier": "primary",
+      "kind": "research",
+      "notes": "Systematic reviews of medical evidence"
+    },
+    {
+      "domain": "clinicaltrials.gov",
+      "name": "ClinicalTrials.gov",
+      "category": "health",
+      "tier": "primary",
+      "kind": "government",
+      "notes": "Registered clinical studies"
+    },
+    {
+      "domain": "stackoverflow.com",
+      "name": "Stack Overflow",
+      "category": "tech",
+      "tier": "specialist",
+      "kind": "q_and_a",
+      "notes": "Programming questions and answers"
+    },
+    {
+      "domain": "serverfault.com",
+      "name": "Server Fault",
+      "category": "tech",
+      "tier": "specialist",
+      "kind": "q_and_a",
+      "notes": "Systems administration Q and A"
+    },
+    {
+      "domain": "stackexchange.com",
+      "name": "Stack Exchange",
+      "category": "tech",
+      "tier": "specialist",
+      "kind": "q_and_a",
+      "notes": "Expert-oriented Q and A communities"
+    },
+    {
+      "domain": "askubuntu.com",
+      "name": "Ask Ubuntu",
+      "category": "tech",
+      "tier": "specialist",
+      "kind": "q_and_a",
+      "notes": "Ubuntu administration Q and A"
+    },
+    {
+      "domain": "phoronix.com",
+      "name": "Phoronix",
+      "category": "tech",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Linux hardware and performance reporting"
+    },
+    {
+      "domain": "theregister.com",
+      "name": "The Register",
+      "category": "tech",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Enterprise IT and technology news"
+    },
+    {
+      "domain": "arstechnica.com",
+      "name": "Ars Technica",
+      "category": "tech",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Technology journalism"
+    },
+    {
+      "domain": "wired.com",
+      "name": "Wired",
+      "category": "tech",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Technology and science journalism"
+    },
+    {
+      "domain": "kernel.org",
+      "name": "Linux Kernel",
+      "category": "tech",
+      "tier": "primary",
+      "kind": "documentation",
+      "notes": "Official Linux kernel site and documentation"
+    },
+    {
+      "domain": "docs.kernel.org",
+      "name": "Linux Kernel Documentation",
+      "category": "tech",
+      "tier": "primary",
+      "kind": "documentation",
+      "notes": "Official kernel documentation"
+    },
+    {
+      "domain": "debian.org",
+      "name": "Debian",
+      "category": "tech",
+      "tier": "primary",
+      "kind": "documentation",
+      "notes": "Official Debian documentation and release information"
+    },
+    {
+      "domain": "docs.docker.com",
+      "name": "Docker Documentation",
+      "category": "tech",
+      "tier": "primary",
+      "kind": "documentation",
+      "notes": "Official Docker documentation"
+    },
+    {
+      "domain": "freedesktop.org",
+      "name": "freedesktop.org",
+      "category": "tech",
+      "tier": "primary",
+      "kind": "documentation",
+      "notes": "Desktop and Linux userspace specifications"
+    },
+    {
+      "domain": "ollama.com",
+      "name": "Ollama",
+      "category": "tech",
+      "tier": "primary",
+      "kind": "documentation",
+      "notes": "Official Ollama documentation"
+    },
+    {
+      "domain": "ceph.com",
+      "name": "Ceph",
+      "category": "tech",
+      "tier": "primary",
+      "kind": "documentation",
+      "notes": "Official Ceph documentation"
+    },
+    {
+      "domain": "docs.ceph.com",
+      "name": "Ceph Documentation",
+      "category": "tech",
+      "tier": "primary",
+      "kind": "documentation",
+      "notes": "Official Ceph documentation"
+    },
+    {
+      "domain": "reddit.com",
+      "name": "Reddit",
+      "category": "community",
+      "tier": "community",
+      "kind": "forum",
+      "notes": "Community discussion and firsthand reports, not confirmed facts"
+    },
+    {
+      "domain": "news.ycombinator.com",
+      "name": "Hacker News",
+      "category": "community",
+      "tier": "community",
+      "kind": "forum",
+      "notes": "Technology community discussion"
+    },
+    {
+      "domain": "quora.com",
+      "name": "Quora",
+      "category": "community",
+      "tier": "community",
+      "kind": "forum",
+      "notes": "General questions and answers"
+    },
+    {
+      "domain": "forums.tomshardware.com",
+      "name": "Tom's Hardware Forums",
+      "category": "community",
+      "tier": "community",
+      "kind": "forum",
+      "notes": "Hardware troubleshooting discussion"
+    },
+    {
+      "domain": "community.frame.work",
+      "name": "Framework Community",
+      "category": "community",
+      "tier": "community",
+      "kind": "forum",
+      "notes": "Computer hardware community"
+    },
+    {
+      "domain": "forums.debian.net",
+      "name": "Debian User Forums",
+      "category": "community",
+      "tier": "community",
+      "kind": "forum",
+      "notes": "Debian support discussion"
+    },
+    {
+      "domain": "discourse.ubuntu.com",
+      "name": "Ubuntu Discourse",
+      "category": "community",
+      "tier": "community",
+      "kind": "forum",
+      "notes": "Ubuntu community discussion"
+    },
+    {
+      "domain": "investopedia.com",
+      "name": "Investopedia",
+      "category": "finance",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Financial education"
+    },
+    {
+      "domain": "sec.gov",
+      "name": "SEC",
+      "category": "finance",
+      "tier": "primary",
+      "kind": "government",
+      "notes": "Securities regulation"
+    },
+    {
+      "domain": "finra.org",
+      "name": "FINRA",
+      "category": "finance",
+      "tier": "primary",
+      "kind": "regulator",
+      "notes": "Investment industry regulation and information"
+    },
+    {
+      "domain": "consumerreports.org",
+      "name": "Consumer Reports",
+      "category": "consumer",
+      "tier": "editorial",
+      "kind": "publisher",
+      "notes": "Independent product testing"
+    },
+    {
+      "domain": "ftc.gov",
+      "name": "Federal Trade Commission",
+      "category": "consumer",
+      "tier": "primary",
+      "kind": "government",
+      "notes": "Consumer protection"
+    },
+    {
+      "domain": "usa.gov",
+      "name": "USA.gov",
+      "category": "consumer",
+      "tier": "primary",
+      "kind": "government",
+      "notes": "US government services"
+    },
+    {
+      "domain": "law.cornell.edu",
+      "name": "Cornell Legal Information Institute",
+      "category": "law",
+      "tier": "primary",
+      "kind": "university",
+      "notes": "Legal reference"
+    },
+    {
+      "domain": "irs.gov",
+      "name": "IRS",
+      "category": "law",
+      "tier": "primary",
+      "kind": "government",
+      "notes": "Tax information"
+    }
+  ]
+}

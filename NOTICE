@@ -1,0 +1,43 @@
+MarvinOS Web Search third-party notices
+======================================
+
+MarvinOS-authored files in this package are licensed under the GNU Affero
+General Public License v3. See LICENSE.
+
+This package is an aggregate. Third-party components keep their own licenses.
+Do not describe the whole package as AGPL-only.
+
+Crawl4AI
+--------
+
+This product includes software developed by UncleCode (https://x.com/unclecode)
+as part of the Crawl4AI project (https://github.com/unclecode/crawl4ai).
+
+Crawl4AI 0.9.7 is licensed under the Apache License 2.0, with the attribution
+notice above. License text is in the Crawl4AI wheel metadata.
+
+SearXNG
+-------
+
+SearXNG is licensed under the GNU Affero General Public License v3 or later.
+Corresponding source is shipped in this package at
+/usr/lib/marvinos-web-search/searxng. See SearXNG-LICENSE.
+
+Debian Chromium
+---------------
+
+Page rendering uses the Debian chromium package. Chromium and its bundled
+components keep the licenses in /usr/share/doc/chromium/copyright.
+
+Python libraries
+----------------
+
+The package ships Python wheels for SearXNG, Crawl4AI, FastAPI, and their
+dependencies. Those libraries keep the license files in their wheel metadata.
+LiteLLM enterprise files are omitted from the shipped unclecode-litellm wheel.
+
+Playwright
+----------
+
+Playwright is Apache-2.0. This package does not redistribute Chrome for
+Testing, Widevine, or Playwright's FFmpeg build.

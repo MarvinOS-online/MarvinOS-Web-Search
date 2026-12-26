@@ -24,7 +24,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/var/lib/marvinos-web-search
-ReadOnlyPaths=/etc/marvinos /opt/marvinos-web-search /usr/lib/marvinos-web-search
+ReadOnlyPaths=/etc/marvinos /opt/marvinos-web-search /usr/lib/marvinos-web-search /run/marvinos
 
 [Install]
 WantedBy=marvinos-web-search.target

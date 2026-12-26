@@ -35,7 +35,7 @@ def usable_http_url(url: str) -> bool:
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
 
-def pick_hits(payload: dict[str, Any], limit: int) -> list[dict[str, Any]]:
+def collect_hits(payload: dict[str, Any], limit: int) -> list[dict[str, Any]]:
     hits: list[dict[str, Any]] = []
     seen: set[str] = set()
     for item in payload.get("results") or []:
@@ -58,3 +58,7 @@ def pick_hits(payload: dict[str, Any], limit: int) -> list[dict[str, Any]]:
         if len(hits) >= limit:
             break
     return hits
+
+
+def pick_hits(payload: dict[str, Any], limit: int) -> list[dict[str, Any]]:
+    return collect_hits(payload, limit)

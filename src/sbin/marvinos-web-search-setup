@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create users, venvs, SearXNG settings, and Playwright browsers.
+# Create users, venvs, SearXNG settings, and the Debian Chromium launcher.
 set -euo pipefail
 
 PREFIX=/opt/marvinos-web-search
@@ -7,13 +7,14 @@ SRC_ROOT=/usr/lib/marvinos-web-search
 STATE=/var/lib/marvinos-web-search
 SETTINGS_DIR=/etc/marvinos/web-search
 SETTINGS_FILE="${SETTINGS_DIR}/searxng-settings.yml"
+SOURCES_FILE="${SETTINGS_DIR}/sources.json"
 ENV_FILE=/etc/marvinos/web-search.env
 USER_NAME=marvinos-web
 GROUP_NAME=marvinos-web
 WHEELS="${SRC_ROOT}/wheels"
 SEARX_SRC="${SRC_ROOT}/searxng"
-BROWSERS_SRC="${SRC_ROOT}/ms-playwright"
 BROWSERS_DST="${STATE}/ms-playwright"
+CHROMIUM_BIN=/usr/bin/chromium
 
 log() { printf 'marvinos-web-search-setup: %s\n' "$*"; }
 
@@ -42,12 +43,24 @@ install -d -m 0755 -o root -g root "${PREFIX}"
 if [[ ! -f "${SETTINGS_FILE}" ]]; then
   install -m 0644 "${SRC_ROOT}/config/searxng-settings.yml" "${SETTINGS_FILE}"
 fi
+if [[ ! -f "${SOURCES_FILE}" ]]; then
+  install -m 0644 "${SRC_ROOT}/config/sources.json" "${SOURCES_FILE}"
+fi
 if grep -q 'ultrasecretkey' "${SETTINGS_FILE}"; then
   secret="$(openssl rand -hex 32)"
   sed -i "s/ultrasecretkey/${secret}/g" "${SETTINGS_FILE}"
 fi
 if [[ ! -f "${ENV_FILE}" ]]; then
   install -m 0644 "${SRC_ROOT}/config/web-search.env" "${ENV_FILE}"
+else
+  # Keep an existing file, but add new keys introduced by later packages.
+  while IFS= read -r line; do
+    key="${line%%=*}"
+    [[ -z "${line}" || "${line}" == \#* || "${key}" == "${line}" ]] && continue
+    if ! grep -q "^${key}=" "${ENV_FILE}"; then
+      printf '%s\n' "${line}" >> "${ENV_FILE}"
+    fi
+  done < "${SRC_ROOT}/config/web-search.env"
 fi
 
 pip_install() {
@@ -81,16 +94,56 @@ pip_install "${PREFIX}/app-venv" -U pip setuptools wheel
 # Pin is recorded in the shipped requirements file.
 pip_install "${PREFIX}/app-venv" -r "${SRC_ROOT}/requirements-app.txt"
 
-if [[ -d "${BROWSERS_SRC}" ]] && [[ ! -d "${BROWSERS_DST}" ]]; then
-  log "planting Playwright browsers from the package"
-  cp -a "${BROWSERS_SRC}" "${BROWSERS_DST}"
+# Crawl4AI depends on unclecode-litellm. Keep the MIT client and drop the
+# enterprise tree, which forbids redistribution without a BerriAI license.
+"${PREFIX}/app-venv/bin/python" - <<'PY'
+from pathlib import Path
+import site
+
+roots = [Path(p) for p in site.getsitepackages()]
+for root in roots:
+    enterprise = root / "litellm" / "proxy" / "enterprise"
+    if enterprise.exists():
+        import shutil
+        shutil.rmtree(enterprise)
+    extra = root / "litellm_enterprise"
+    if extra.exists():
+        import shutil
+        shutil.rmtree(extra)
+PY
+
+if [[ ! -x "${CHROMIUM_BIN}" ]]; then
+  echo "Debian Chromium is required at ${CHROMIUM_BIN}" >&2
+  exit 1
 fi
-install -d -m 0750 -o "${USER_NAME}" -g "${GROUP_NAME}" "${BROWSERS_DST}"
-if ! find "${BROWSERS_DST}" -type f \( -name chrome -o -name chromium -o -name headless_shell -o -name chrome-headless-shell \) | grep -q .; then
-  log "installing Playwright Chromium"
-  PLAYWRIGHT_BROWSERS_PATH="${BROWSERS_DST}" \
-    "${PREFIX}/app-venv/bin/python" -m playwright install chromium
-fi
+
+# Playwright looks for a pinned headless-shell path. Point that path at
+# Debian Chromium so the package does not redistribute Chrome for Testing.
+revision="$("${PREFIX}/app-venv/bin/python" - <<'PY'
+import json
+from pathlib import Path
+import playwright
+
+browsers = Path(playwright.__file__).resolve().parent / "driver" / "package" / "browsers.json"
+data = json.loads(browsers.read_text(encoding="utf-8"))
+for item in data.get("browsers") or []:
+    if item.get("name") == "chromium-headless-shell":
+        print(item["revision"])
+        break
+else:
+    raise SystemExit("Playwright browsers.json has no chromium-headless-shell revision")
+PY
+)"
+log "pointing Playwright headless shell at Debian Chromium"
+rm -rf "${BROWSERS_DST}"
+shell_dir="${BROWSERS_DST}/chromium_headless_shell-${revision}/chrome-headless-shell-linux64"
+install -d -m 0750 -o "${USER_NAME}" -g "${GROUP_NAME}" "${shell_dir}"
+cat > "${shell_dir}/chrome-headless-shell" <<EOF
+#!/bin/sh
+exec ${CHROMIUM_BIN} "\$@"
+EOF
+chmod 0755 "${shell_dir}/chrome-headless-shell"
+touch "${BROWSERS_DST}/chromium_headless_shell-${revision}/INSTALLATION_COMPLETE"
 
 chown -R "${USER_NAME}:${GROUP_NAME}" "${STATE}"
 chmod 0750 "${STATE}"

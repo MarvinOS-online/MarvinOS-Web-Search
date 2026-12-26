@@ -17,9 +17,8 @@ source "${ROOT}/vendor/PINS"
 "${ROOT}/scripts/fetch-vendor.sh"
 
 WHEEL_DIR="${ROOT}/vendor/wheels"
-BROWSER_DIR="${ROOT}/vendor/ms-playwright"
 BUILD_VENV="${ROOT}/.venv-build"
-mkdir -p "${WHEEL_DIR}" "${BROWSER_DIR}" "${OUT_DIR}"
+mkdir -p "${WHEEL_DIR}" "${OUT_DIR}"
 
 if [[ ! -x "${BUILD_VENV}/bin/python" ]]; then
   python3 -m venv "${BUILD_VENV}"
@@ -34,12 +33,15 @@ echo "    downloading Python wheels"
 "${BUILD_VENV}/bin/pip" install pyyaml msgspec typing-extensions pybind11
 "${BUILD_VENV}/bin/pip" wheel -w "${WHEEL_DIR}" --use-pep517 --no-build-isolation "${ROOT}/vendor/searxng"
 
-if [[ ! -x "${BUILD_VENV}/bin/playwright" ]]; then
-  "${BUILD_VENV}/bin/pip" install -r "${ROOT}/packaging/requirements-app.txt"
+echo "    stripping LiteLLM enterprise files from shipped wheels"
+shopt -s nullglob
+litellm_wheels=("${WHEEL_DIR}"/unclecode_litellm-*.whl)
+shopt -u nullglob
+if [[ "${#litellm_wheels[@]}" -eq 0 ]]; then
+  echo "unclecode-litellm wheel is missing" >&2
+  exit 1
 fi
-echo "    fetching Playwright Chromium"
-PLAYWRIGHT_BROWSERS_PATH="${BROWSER_DIR}" \
-  "${BUILD_VENV}/bin/python" -m playwright install chromium
+python3 "${ROOT}/scripts/strip-litellm-enterprise.py" "${litellm_wheels[@]}"
 
 LIB_DIR="${STAGE}/usr/lib/${PKG_NAME}"
 DEBIAN_DIR="${STAGE}/DEBIAN"
@@ -47,7 +49,6 @@ mkdir -p \
   "${LIB_DIR}/websearch" \
   "${LIB_DIR}/config" \
   "${LIB_DIR}/wheels" \
-  "${LIB_DIR}/ms-playwright" \
   "${STAGE}/usr/bin" \
   "${STAGE}/usr/sbin" \
   "${STAGE}/lib/systemd/system" \
@@ -62,17 +63,22 @@ install -m 0644 \
   "${ROOT}/src/websearch/crawl.py" \
   "${ROOT}/src/websearch/searx.py" \
   "${ROOT}/src/websearch/settings.py" \
+  "${ROOT}/src/websearch/sources.py" \
+  "${ROOT}/src/websearch/vision.py" \
   "${LIB_DIR}/websearch/"
 install -m 0644 "${ROOT}/config/searxng-settings.yml" "${LIB_DIR}/config/searxng-settings.yml"
 install -m 0644 "${ROOT}/config/web-search.env" "${LIB_DIR}/config/web-search.env"
+install -m 0644 "${ROOT}/config/sources.json" "${LIB_DIR}/config/sources.json"
 install -m 0644 "${ROOT}/packaging/requirements-app.txt" "${LIB_DIR}/requirements-app.txt"
 install -m 0755 "${ROOT}/src/bin/marvinos-web-search" "${STAGE}/usr/bin/marvinos-web-search"
 install -m 0755 "${ROOT}/src/sbin/marvinos-web-search-setup" "${STAGE}/usr/sbin/marvinos-web-search-setup"
 install -m 0644 "${ROOT}/src/systemd/marvinos-searxng.service" "${STAGE}/lib/systemd/system/"
 install -m 0644 "${ROOT}/src/systemd/marvinos-web-search.service" "${STAGE}/lib/systemd/system/"
 install -m 0644 "${ROOT}/src/systemd/marvinos-web-search.target" "${STAGE}/lib/systemd/system/"
-install -m 0644 "${ROOT}/LICENSE" "${STAGE}/usr/share/doc/${PKG_NAME}/copyright"
+install -m 0644 "${ROOT}/packaging/copyright" "${STAGE}/usr/share/doc/${PKG_NAME}/copyright"
+install -m 0644 "${ROOT}/LICENSE" "${STAGE}/usr/share/doc/${PKG_NAME}/AGPLv3.txt"
 install -m 0644 "${ROOT}/AS-IS.txt" "${STAGE}/usr/share/doc/${PKG_NAME}/AS-IS.txt"
+install -m 0644 "${ROOT}/NOTICE" "${STAGE}/usr/share/doc/${PKG_NAME}/NOTICE"
 install -m 0644 "${ROOT}/README.md" "${STAGE}/usr/share/doc/${PKG_NAME}/README.md"
 install -m 0644 "${ROOT}/docs/api.md" "${STAGE}/usr/share/doc/${PKG_NAME}/api.md"
 install -m 0644 "${ROOT}/vendor/PINS" "${STAGE}/usr/share/doc/${PKG_NAME}/PINS"
@@ -81,7 +87,6 @@ install -m 0644 "${ROOT}/vendor/PINS" "${STAGE}/usr/share/doc/${PKG_NAME}/PINS"
 mkdir -p "${LIB_DIR}/searxng"
 tar -C "${ROOT}/vendor/searxng" --exclude .git -cf - . | tar -C "${LIB_DIR}/searxng" -xf -
 cp -a "${WHEEL_DIR}/." "${LIB_DIR}/wheels/"
-cp -a "${BROWSER_DIR}/." "${LIB_DIR}/ms-playwright/"
 
 if [[ -f "${ROOT}/vendor/searxng/LICENSE" ]]; then
   install -m 0644 "${ROOT}/vendor/searxng/LICENSE" \
@@ -98,10 +103,12 @@ Architecture: ${ARCH}
 Maintainer: MarvinOS <https://github.com/MarvinOS-online>
 Homepage: https://github.com/MarvinOS-online/MarvinOS-Web-Search
 Installed-Size: ${INSTALLED_SIZE}
-Depends: marvinos-desktop, python3 (>= 3.11), python3-venv, python3-pip, openssl, ca-certificates, adduser, curl, libnss3, libnspr4, libatk1.0-0t64, libatk-bridge2.0-0t64, libcups2t64, libdrm2, libxkbcommon0, libxcomposite1, libxdamage1, libxfixes3, libxrandr2, libgbm1, libasound2t64, libpango-1.0-0, libcairo2, libx11-6, libx11-xcb1, libxcb1, libxext6, fonts-liberation
+Depends: marvinos-desktop, chromium, python3 (>= 3.11), python3-venv, python3-pip, openssl, ca-certificates, adduser, curl
 Description: MarvinOS host-local web search for LLM research
  SearXNG finds websites. Crawl4AI extracts cleaned page content.
- The local API returns search hits plus markdown for an LLM.
+ Debian Chromium renders each page. File API vision can read a
+ full-page screenshot for human-visible text.
+ The local API returns search hits plus markdown and visible text for an LLM.
  Services bind to loopback only.
 EOF
 
